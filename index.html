@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A0C10" />
+    <meta
+      name="description"
+      content="Somatra — Device-agnostic fitness, guided workouts, sleep analytics, and recovery telemetry. Official support and privacy hub."
+    />
+    <title>Somatra — Fitness, Sleep &amp; Recovery Support</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%230A0C10'/%3E%3Cpath d='M50 29L36 15H22L10 27v19l40 40 40-40V27L78 15H64z' stroke='%23EF233C' stroke-width='7.5' stroke-linejoin='miter'/%3E%3Cpath d='M11 71L37 45M19.5 79.5L43.5 55.5' stroke='%23FFFFFF' stroke-width='6'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg-base: #0a0c10;
+        --bg-card: #111622;
+        --border-subtle: rgba(255, 255, 255, 0.09);
+        --crimson: #ef233c;
+        --emerald: #00f5a0;
+        --cyan: #00d9f5;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-base);
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at 14% 8%, rgba(239, 35, 60, 0.12) 0%, transparent 42%),
+          radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.09) 0%, transparent 44%),
+          radial-gradient(circle at 80% 88%, rgba(0, 245, 160, 0.06) 0%, transparent 42%),
+          var(--bg-base);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 40px 20px;
+      }
+
+      main {
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+      }
+
+      .brand-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .logo-tile {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: #0d1018;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 36px rgba(239, 35, 60, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .wordmark {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 0.24em;
+        padding-left: 0.24em;
+        text-transform: uppercase;
+        color: #ffffff;
+      }
+
+      .tagline {
+        margin: 10px 0 0;
+        max-width: 480px;
+        font-size: 0.98rem;
+        color: var(--text-secondary);
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+      }
+
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .card p {
+        margin: 0 0 14px;
+        font-size: 0.93rem;
+        color: var(--text-secondary);
+      }
+
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .pill {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 999px;
+        padding: 5px 12px;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 14px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .btn-primary {
+        background: var(--crimson);
+        color: #ffffff;
+        box-shadow: 0 8px 24px rgba(239, 35, 60, 0.32);
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .support-list {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      .support-list li {
+        margin-bottom: 6px;
+      }
+
+      a.inline-link {
+        color: #f8fafc;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      a.inline-link:hover {
+        color: var(--emerald);
+      }
+
+      footer {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+
+      .footer-links a {
+        color: var(--text-secondary);
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="brand-header">
+        <div class="logo-tile" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <mask id="somatra-site-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
+                <path d="M 11 71 L 37 45" stroke="#000000" stroke-width="12.5" stroke-linecap="square" />
+                <path d="M 19.5 79.5 L 43.5 55.5" stroke="#000000" stroke-width="12.5" stroke-linecap="square" />
+              </mask>
+            </defs>
+            <path
+              d="M 50 29 L 36 15 L 22 15 L 10 27 L 10 46 L 50 86 L 90 46 L 90 27 L 78 15 L 64 15 Z"
+              stroke="#EF233C"
+              stroke-width="7.5"
+              stroke-linejoin="miter"
+              stroke-miterlimit="3"
+              mask="url(#somatra-site-cutout)"
+            />
+            <path d="M 11 71 L 37 45" stroke="#FFFFFF" stroke-width="6" stroke-linecap="butt" />
+            <path d="M 19.5 79.5 L 43.5 55.5" stroke="#FFFFFF" stroke-width="6" stroke-linecap="butt" />
+          </svg>
+        </div>
+        <h1 class="wordmark">SOMATRA</h1>
+        <p class="tagline">
+          Device-agnostic fitness, guided workout sessions, sleep stages, and recovery telemetry
+          across iOS and Android.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>About Somatra</h2>
+        <p>
+          Somatra brings together guided YouTube workout sessions, live Bluetooth heart-rate
+          zones, and daily sleep &amp; recovery insights from Apple Health and Android Health
+          Connect in a single privacy-first companion app.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Apple Health &amp; Health Connect</span>
+          <span class="pill">Live BLE Heart Rate</span>
+          <span class="pill">Sleep &amp; Readiness Insights</span>
+          <span class="pill">Guided Workouts</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Support &amp; Contact</h2>
+        <p>
+          Need help with Somatra, wearable syncing, subscriptions, or your account? Reach our
+          support team directly by email:
+        </p>
+        <p>
+          <strong>Support Email:</strong>
+          <a class="inline-link" href="mailto:simplalabs@gmail.com">simplalabs@gmail.com</a>
+        </p>
+        <ul class="support-list">
+          <li>Apple Health (HealthKit) &amp; Android Health Connect sync troubleshooting</li>
+          <li>Bluetooth heart-rate strap &amp; wearable pairing questions</li>
+          <li>Somatra Pro subscription, restore purchases, and billing help</li>
+          <li>Account deletion &amp; health data privacy inquiries</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:simplalabs@gmail.com?subject=Somatra%20Support">
+            Email Support
+          </a>
+          <a class="btn btn-secondary" href="./privacypolicy.html">
+            Privacy Policy
+          </a>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-links">
+          <a href="./privacypolicy.html">Health Data &amp; Privacy Policy</a>
+          <a
+            href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Terms of Use (Apple EULA)
+          </a>
+          <a href="mailto:simplalabs@gmail.com">simplalabs@gmail.com</a>
+        </div>
+        <p>&copy; Somatra &middot; Simpla Labs. Wellness insights only &mdash; not a medical device.</p>
+      </footer>
+    </main>
+  </body>
+</html>

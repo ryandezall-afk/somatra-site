@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Somatra Video Player</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #000;
+      }
+
+      #yt-frame {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        margin: 0;
+        padding: 0;
+        display: block;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var rawVideoId = (params.get('v') || '').trim();
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(rawVideoId)) {
+          return;
+        }
+
+        var embedUrl = new URL('https://www.youtube-nocookie.com/embed/' + rawVideoId);
+        embedUrl.searchParams.set('playsinline', '1');
+        embedUrl.searchParams.set('rel', '0');
+        embedUrl.searchParams.set('modestbranding', '1');
+        embedUrl.searchParams.set('enablejsapi', '1');
+        embedUrl.searchParams.set('controls', params.get('controls') === '1' ? '1' : '0');
+        embedUrl.searchParams.set('disablekb', '1');
+        embedUrl.searchParams.set('fs', '0');
+
+        if (/^https?:\/\//i.test(window.location.origin)) {
+          embedUrl.searchParams.set('origin', window.location.origin);
+        }
+
+        var autoplayParam = params.get('autoplay');
+        if (autoplayParam === '1' || autoplayParam === '0') {
+          embedUrl.searchParams.set('autoplay', autoplayParam);
+        }
+
+        var startRaw = Number(params.get('start'));
+        if (Number.isFinite(startRaw) && startRaw > 0) {
+          embedUrl.searchParams.set('start', String(Math.floor(startRaw)));
+        }
+
+        var muteParam = params.get('mute');
+        if (muteParam === '1' || muteParam === '0') {
+          embedUrl.searchParams.set('mute', muteParam);
+        }
+
+        var iframe = document.createElement('iframe');
+        iframe.id = 'yt-frame';
+        iframe.src = embedUrl.toString();
+        iframe.title = 'Somatra Workout Video';
+        iframe.width = '100%';
+        iframe.height = '100%';
+        iframe.setAttribute('playsinline', '1');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute(
+          'allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'
+        );
+        iframe.setAttribute('allowfullscreen', '');
+        document.body.appendChild(iframe);
+
+        var ytHandshakeComplete = false;
+        var ytReady = false;
+        var pendingCommands = [];
+        var lastTime = 0;
+        var lastDuration = 0;
+
+        function sendToYouTube(payload) {
+          if (!iframe.contentWindow) return;
+          try {
+            var serialized = typeof payload === 'string' ? payload : JSON.stringify(payload);
+            iframe.contentWindow.postMessage(serialized, '*');
+          } catch (_) {
+            // ignore transient cross-origin errors
+          }
+        }
+
+        function notifyParent(message) {
+          if (!window.parent || window.parent === window) return;
+          try {
+            window.parent.postMessage(message, '*');
+          } catch (_) {
+            // ignore parent postMessage errors
+          }
+        }
+
+        function flushPendingCommands() {
+          while (pendingCommands.length > 0) {
+            var cmd = pendingCommands.shift();
+            sendToYouTube({
+              event: 'command',
+              func: cmd.func,
+              args: Array.isArray(cmd.args) ? cmd.args : [],
+            });
+          }
+        }
+
+        // Handshake with YouTube's enablejsapi=1 postMessage bridge
+        var listenTimer = null;
+        function startListeningHandshake() {
+          if (listenTimer !== null) return;
+          var attempts = 0;
+          listenTimer = window.setInterval(function () {
+            if (ytHandshakeComplete || attempts >= 24) {
+              window.clearInterval(listenTimer);
+              listenTimer = null;
+              return;
+            }
+            attempts += 1;
+            sendToYouTube({ event: 'listening', id: 1, channel: 'widget' });
+          }, 250);
+          sendToYouTube({ event: 'listening', id: 1, channel: 'widget' });
+        }
+
+        iframe.addEventListener('load', startListeningHandshake);
+
+        window.addEventListener('message', function (ev) {
+          // 1. Commands forwarded from the parent Somatra app
+          if (ev.source === window.parent) {
+            var incoming = ev.data;
+            if (typeof incoming === 'string') {
+              try {
+                incoming = JSON.parse(incoming);
+              } catch (_) {
+                return;
+              }
+            }
+            if (!incoming || typeof incoming !== 'object') return;
+
+            if (incoming.type === 'somatra-yt-cmd' && typeof incoming.func === 'string') {
+              if (!ytReady) {
+                pendingCommands.push({ func: incoming.func, args: incoming.args });
+              } else {
+                sendToYouTube({
+                  event: 'command',
+                  func: incoming.func,
+                  args: Array.isArray(incoming.args) ? incoming.args : [],
+                });
+              }
+              return;
+            }
+
+            if (incoming.event === 'command' && typeof incoming.func === 'string') {
+              if (!ytReady) {
+                pendingCommands.push({ func: incoming.func, args: incoming.args });
+              } else {
+                sendToYouTube({
+                  event: 'command',
+                  func: incoming.func,
+                  args: Array.isArray(incoming.args) ? incoming.args : [],
+                });
+              }
+              return;
+            }
+            return;
+          }
+
+          // 2. Events sent back from YouTube's embedded player iframe
+          if (ev.source !== iframe.contentWindow) return;
+
+          var data = ev.data;
+          if (typeof data === 'string') {
+            try {
+              data = JSON.parse(data);
+            } catch (_) {
+              return;
+            }
+          }
+          if (!data || typeof data !== 'object') return;
+
+          ytHandshakeComplete = true;
+
+          if (data.event === 'onReady') {
+            ytReady = true;
+            flushPendingCommands();
+            notifyParent({ type: 'somatra-yt-event', event: 'ready' });
+            return;
+          }
+
+          if (data.event === 'initialDelivery' || data.event === 'infoDelivery') {
+            var info = data.info;
+            if (!info || typeof info !== 'object') return;
+
+            if (!ytReady) {
+              ytReady = true;
+              flushPendingCommands();
+              notifyParent({ type: 'somatra-yt-event', event: 'ready' });
+            }
+
+            if (typeof info.duration === 'number' && Number.isFinite(info.duration) && info.duration > 0) {
+              lastDuration = info.duration;
+            }
+            if (typeof info.currentTime === 'number' && Number.isFinite(info.currentTime) && info.currentTime >= 0) {
+              lastTime = info.currentTime;
+              notifyParent({
+                type: 'somatra-yt-event',
+                event: 'timeUpdate',
+                currentTime: lastTime,
+                duration: lastDuration,
+              });
+            }
+            if (typeof info.playerState === 'number') {
+              notifyParent({
+                type: 'somatra-yt-event',
+                event: 'stateChange',
+                state: info.playerState,
+              });
+            }
+            return;
+          }
+
+          if (data.event === 'onStateChange' && typeof data.info === 'number') {
+            notifyParent({
+              type: 'somatra-yt-event',
+              event: 'stateChange',
+              state: data.info,
+            });
+            return;
+          }
+
+          if (data.event === 'onError' && typeof data.info === 'number') {
+            notifyParent({
+              type: 'somatra-yt-event',
+              event: 'error',
+              code: data.info,
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
