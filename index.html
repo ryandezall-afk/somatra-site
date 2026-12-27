@@ -156,11 +156,19 @@
         gap: 8px;
         min-height: 44px;
         padding: 10px 18px;
+        border: 0;
         border-radius: 14px;
+        font-family: inherit;
         font-size: 0.9rem;
         font-weight: 700;
         text-decoration: none;
+        cursor: pointer;
         transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
       }
 
       .btn-primary {
@@ -169,7 +177,7 @@
         box-shadow: 0 8px 24px rgba(239, 35, 60, 0.32);
       }
 
-      .btn-primary:hover {
+      .btn-primary:hover:not(:disabled) {
         opacity: 0.92;
       }
 
@@ -182,6 +190,102 @@
       .btn-secondary:hover {
         background: rgba(255, 255, 255, 0.11);
         border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .support-form {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 540px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+
+      .field input,
+      .field textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 16, 0.72);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .field input::placeholder,
+      .field textarea::placeholder {
+        color: var(--text-muted);
+      }
+
+      .field input:focus,
+      .field textarea:focus {
+        border-color: rgba(239, 35, 60, 0.65);
+        box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.16);
+      }
+
+      .field textarea {
+        min-height: 104px;
+        resize: vertical;
+      }
+
+      .form-status {
+        display: none;
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .form-status.is-visible {
+        display: block;
+      }
+
+      .form-status.is-success {
+        background: rgba(0, 245, 160, 0.12);
+        border: 1px solid rgba(0, 245, 160, 0.35);
+        color: #6ee7b7;
+      }
+
+      .form-status.is-error {
+        background: rgba(239, 35, 60, 0.14);
+        border: 1px solid rgba(239, 35, 60, 0.4);
+        color: #fda4af;
+      }
+
+      .hp-field {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
       }
 
       .support-list {
@@ -285,7 +389,7 @@
         </p>
         <p>
           <strong>Support Email:</strong>
-          <a class="inline-link" href="mailto:simplalabs@gmail.com">simplalabs@gmail.com</a>
+          <a class="inline-link" href="mailto:somatra.labs.apps@gmail.com">somatra.labs.apps@gmail.com</a>
         </p>
         <ul class="support-list">
           <li>Apple Health (HealthKit) &amp; Android Health Connect sync troubleshooting</li>
@@ -293,14 +397,68 @@
           <li>Somatra Pro subscription, restore purchases, and billing help</li>
           <li>Account deletion &amp; health data privacy inquiries</li>
         </ul>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="mailto:simplalabs@gmail.com?subject=Somatra%20Support">
-            Email Support
-          </a>
-          <a class="btn btn-secondary" href="./privacypolicy.html">
-            Privacy Policy
-          </a>
-        </div>
+
+        <form
+          id="support-form"
+          class="support-form"
+          action="https://formsubmit.co/somatra.labs.apps@gmail.com"
+          method="POST"
+        >
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input
+            type="text"
+            name="_honey"
+            class="hp-field"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
+
+          <div class="form-row">
+            <div class="field">
+              <label for="support-email">Your Email</label>
+              <input
+                id="support-email"
+                name="email"
+                type="email"
+                required
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+            <div class="field">
+              <label for="support-subject">Subject</label>
+              <input
+                id="support-subject"
+                name="_subject"
+                type="text"
+                placeholder="Somatra Support"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="support-message">Message</label>
+            <textarea
+              id="support-message"
+              name="message"
+              required
+              placeholder="Tell us how we can help..."
+            ></textarea>
+          </div>
+
+          <div id="support-status" class="form-status" role="status" aria-live="polite"></div>
+
+          <div class="cta-row">
+            <button id="support-submit" class="btn btn-primary" type="submit">
+              Email Support
+            </button>
+            <a class="btn btn-secondary" href="./privacypolicy.html">
+              Privacy Policy
+            </a>
+          </div>
+        </form>
       </section>
 
       <footer>
@@ -313,10 +471,95 @@
           >
             Terms of Use (Apple EULA)
           </a>
-          <a href="mailto:simplalabs@gmail.com">simplalabs@gmail.com</a>
+          <a href="mailto:somatra.labs.apps@gmail.com">somatra.labs.apps@gmail.com</a>
         </div>
         <p>&copy; Somatra &middot; Simpla Labs. Wellness insights only &mdash; not a medical device.</p>
       </footer>
     </main>
+
+    <script>
+      (function () {
+        var form = document.getElementById('support-form');
+        var submitBtn = document.getElementById('support-submit');
+        var statusEl = document.getElementById('support-status');
+        if (!form || !submitBtn || !statusEl) return;
+
+        function setStatus(kind, text) {
+          statusEl.className = 'form-status is-visible ' + (kind === 'success' ? 'is-success' : 'is-error');
+          statusEl.textContent = text;
+        }
+
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+
+          var emailInput = document.getElementById('support-email');
+          var subjectInput = document.getElementById('support-subject');
+          var messageInput = document.getElementById('support-message');
+          var honeyInput = form.querySelector('input[name="_honey"]');
+
+          var email = (emailInput.value || '').trim();
+          var subject = (subjectInput.value || '').trim() || 'Somatra Support';
+          var message = (messageInput.value || '').trim();
+          var honey = honeyInput ? honeyInput.value : '';
+
+          if (!email || !message) {
+            setStatus('error', 'Please enter your email address and a message.');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+          statusEl.className = 'form-status';
+          statusEl.textContent = '';
+
+          fetch('https://formsubmit.co/ajax/somatra.labs.apps@gmail.com', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              email: email,
+              _replyto: email,
+              _subject: subject,
+              message: message,
+              _template: 'table',
+              _captcha: 'false',
+              _honey: honey,
+            }),
+          })
+            .then(function (res) {
+              return res.json().then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (result) {
+              if (result.ok && (result.data.success === 'true' || result.data.success === true)) {
+                form.reset();
+                setStatus(
+                  'success',
+                  'Email sent to somatra.labs.apps@gmail.com. We will reply to ' + email + ' soon.'
+                );
+              } else {
+                setStatus(
+                  'error',
+                  (result.data && result.data.message) ||
+                    'Could not send right now. Please email somatra.labs.apps@gmail.com directly.'
+                );
+              }
+            })
+            .catch(function () {
+              setStatus(
+                'error',
+                'Network error while sending. Please email somatra.labs.apps@gmail.com directly.'
+              );
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Email Support';
+            });
+        });
+      })();
+    </script>
   </body>
 </html>
