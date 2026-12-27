@@ -13,8 +13,8 @@
       body {
         margin: 0;
         padding: 0;
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
         overflow: hidden;
         background: #000;
       }
@@ -47,8 +47,10 @@
         embedUrl.searchParams.set('modestbranding', '1');
         embedUrl.searchParams.set('enablejsapi', '1');
         embedUrl.searchParams.set('controls', params.get('controls') === '1' ? '1' : '0');
-        embedUrl.searchParams.set('disablekb', '1');
+        embedUrl.searchParams.set('cc_load_policy', '0');
+        embedUrl.searchParams.set('iv_load_policy', '3');
         embedUrl.searchParams.set('fs', '0');
+        embedUrl.searchParams.set('disablekb', '1');
 
         if (/^https?:\/\//i.test(window.location.origin)) {
           embedUrl.searchParams.set('origin', window.location.origin);
@@ -89,6 +91,8 @@
         var pendingCommands = [];
         var lastTime = 0;
         var lastDuration = 0;
+        var captionsClearedForState = null;
+        var captionClearTimer = null;
 
         function sendToYouTube(payload) {
           if (!iframe.contentWindow) return;
@@ -98,6 +102,36 @@
           } catch (_) {
             // ignore transient cross-origin errors
           }
+        }
+
+        function disableCaptions() {
+          sendToYouTube({ event: 'command', func: 'unloadModule', args: ['captions'] });
+          sendToYouTube({ event: 'command', func: 'unloadModule', args: ['cc'] });
+          sendToYouTube({ event: 'command', func: 'setOption', args: ['captions', 'track', {}] });
+          sendToYouTube({ event: 'command', func: 'setOption', args: ['cc', 'track', {}] });
+        }
+
+        function handlePlayerState(state) {
+          if ((state === 1 || state === 3) && captionsClearedForState !== state) {
+            captionsClearedForState = state;
+            disableCaptions();
+            if (state === 1) {
+              if (captionClearTimer !== null) {
+                window.clearTimeout(captionClearTimer);
+              }
+              captionClearTimer = window.setTimeout(function () {
+                captionClearTimer = null;
+                disableCaptions();
+              }, 400);
+            }
+          } else if (state !== 1 && state !== 3) {
+            captionsClearedForState = null;
+          }
+          notifyParent({
+            type: 'somatra-yt-event',
+            event: 'stateChange',
+            state: state,
+          });
         }
 
         function notifyParent(message) {
@@ -153,6 +187,9 @@
             if (!incoming || typeof incoming !== 'object') return;
 
             if (incoming.type === 'somatra-yt-cmd' && typeof incoming.func === 'string') {
+              if (incoming.func === 'loadVideoById' || incoming.func === 'cueVideoById') {
+                captionsClearedForState = null;
+              }
               if (!ytReady) {
                 pendingCommands.push({ func: incoming.func, args: incoming.args });
               } else {
@@ -166,6 +203,9 @@
             }
 
             if (incoming.event === 'command' && typeof incoming.func === 'string') {
+              if (incoming.func === 'loadVideoById' || incoming.func === 'cueVideoById') {
+                captionsClearedForState = null;
+              }
               if (!ytReady) {
                 pendingCommands.push({ func: incoming.func, args: incoming.args });
               } else {
@@ -197,6 +237,7 @@
 
           if (data.event === 'onReady') {
             ytReady = true;
+            disableCaptions();
             flushPendingCommands();
             notifyParent({ type: 'somatra-yt-event', event: 'ready' });
             return;
@@ -208,6 +249,7 @@
 
             if (!ytReady) {
               ytReady = true;
+              disableCaptions();
               flushPendingCommands();
               notifyParent({ type: 'somatra-yt-event', event: 'ready' });
             }
@@ -225,21 +267,13 @@
               });
             }
             if (typeof info.playerState === 'number') {
-              notifyParent({
-                type: 'somatra-yt-event',
-                event: 'stateChange',
-                state: info.playerState,
-              });
+              handlePlayerState(info.playerState);
             }
             return;
           }
 
           if (data.event === 'onStateChange' && typeof data.info === 'number') {
-            notifyParent({
-              type: 'somatra-yt-event',
-              event: 'stateChange',
-              state: data.info,
-            });
+            handlePlayerState(data.info);
             return;
           }
 
